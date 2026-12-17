@@ -1,0 +1,3 @@
+# 標準のルールをそのまま使う。誤検知が出たら、その場所だけ allowlist で外す
+[extend]
+useDefault = true

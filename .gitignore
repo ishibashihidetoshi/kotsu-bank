@@ -1,0 +1,26 @@
+# 秘密情報（絶対にコミットしない）
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+
+# AWS CDK
+cdk.out/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# 計画書などの手元資料（GitHub に上げない）
+_docs/
+*_docs/
+
+# OS / エディタ
+.DS_Store
