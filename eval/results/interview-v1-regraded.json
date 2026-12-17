@@ -1,0 +1,139 @@
+{
+  "date": "2026-12-17",
+  "tag": "v1-regraded",
+  "interviewer": "claude-sonnet-5-5",
+  "veteran": "claude-haiku-5-5",
+  "grader": "claude-sonnet-5-5",
+  "max_asks": 40,
+  "rules": 30,
+  "conditions": {
+    "none": {
+      "runs": 3,
+      "found": {
+        "avg": 22.666666666666668,
+        "min": 22,
+        "max": 23,
+        "each": [
+          23,
+          23,
+          22
+        ]
+      },
+      "found_with_boundary": {
+        "avg": 18.666666666666668,
+        "min": 18,
+        "max": 19,
+        "each": [
+          19,
+          19,
+          18
+        ]
+      },
+      "found_with_reason": {
+        "avg": 12.333333333333334,
+        "min": 8,
+        "max": 15,
+        "each": [
+          15,
+          14,
+          8
+        ]
+      },
+      "found_complete": {
+        "avg": 9.666666666666666,
+        "min": 7,
+        "max": 12,
+        "each": [
+          12,
+          10,
+          7
+        ]
+      },
+      "asks": {
+        "avg": 30.666666666666668,
+        "min": 21,
+        "max": 38,
+        "each": [
+          33,
+          38,
+          21
+        ]
+      },
+      "memos": {
+        "avg": 29.666666666666668,
+        "min": 23,
+        "max": 36,
+        "each": [
+          36,
+          30,
+          23
+        ]
+      },
+      "usd_per_run": 0.2506057183333333
+    },
+    "method": {
+      "runs": 3,
+      "found": {
+        "avg": 18.0,
+        "min": 14,
+        "max": 20,
+        "each": [
+          20,
+          20,
+          14
+        ]
+      },
+      "found_with_boundary": {
+        "avg": 15.333333333333334,
+        "min": 14,
+        "max": 18,
+        "each": [
+          14,
+          18,
+          14
+        ]
+      },
+      "found_with_reason": {
+        "avg": 12.666666666666666,
+        "min": 11,
+        "max": 14,
+        "each": [
+          13,
+          14,
+          11
+        ]
+      },
+      "found_complete": {
+        "avg": 10.666666666666666,
+        "min": 9,
+        "max": 12,
+        "each": [
+          9,
+          12,
+          11
+        ]
+      },
+      "asks": {
+        "avg": 28.333333333333332,
+        "min": 24,
+        "max": 31,
+        "each": [
+          31,
+          30,
+          24
+        ]
+      },
+      "memos": {
+        "avg": 27.333333333333332,
+        "min": 22,
+        "max": 30,
+        "each": [
+          30,
+          30,
+          22
+        ]
+      },
+      "usd_per_run": 0.24139032833333338
+    }
+  }
+}

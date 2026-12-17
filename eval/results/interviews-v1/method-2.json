@@ -372,7 +372,8 @@
         {
           "rule_id": "R01",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -382,7 +383,8 @@
         {
           "rule_id": "R01",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -392,7 +394,8 @@
         {
           "rule_id": "R18",
           "judgment_ok": true,
-          "boundary_ok": false
+          "boundary_ok": false,
+          "reason_ok": true
         }
       ]
     },
@@ -402,7 +405,8 @@
         {
           "rule_id": "R03",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -412,7 +416,8 @@
         {
           "rule_id": "R05",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -422,12 +427,14 @@
         {
           "rule_id": "R05",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         },
         {
           "rule_id": "R19",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -437,7 +444,8 @@
         {
           "rule_id": "R09",
           "judgment_ok": true,
-          "boundary_ok": false
+          "boundary_ok": false,
+          "reason_ok": true
         }
       ]
     },
@@ -447,7 +455,8 @@
         {
           "rule_id": "R04",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -457,7 +466,8 @@
         {
           "rule_id": "R26",
           "judgment_ok": true,
-          "boundary_ok": false
+          "boundary_ok": false,
+          "reason_ok": true
         }
       ]
     },
@@ -467,7 +477,8 @@
         {
           "rule_id": "R17",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -477,7 +488,8 @@
         {
           "rule_id": "R10",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -487,7 +499,8 @@
         {
           "rule_id": "R13",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -497,7 +510,8 @@
         {
           "rule_id": "R13",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -507,7 +521,8 @@
         {
           "rule_id": "R11",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -517,7 +532,8 @@
         {
           "rule_id": "R11",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -527,7 +543,8 @@
         {
           "rule_id": "R27",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -537,7 +554,8 @@
         {
           "rule_id": "R07",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -547,7 +565,8 @@
         {
           "rule_id": "R14",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -557,7 +576,8 @@
         {
           "rule_id": "R14",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -567,7 +587,8 @@
         {
           "rule_id": "R30",
           "judgment_ok": true,
-          "boundary_ok": false
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -577,7 +598,8 @@
         {
           "rule_id": "R16",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -587,7 +609,8 @@
         {
           "rule_id": "R16",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -597,7 +620,8 @@
         {
           "rule_id": "R23",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -607,7 +631,8 @@
         {
           "rule_id": "R23",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -621,7 +646,8 @@
         {
           "rule_id": "R25",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -631,7 +657,8 @@
         {
           "rule_id": "R25",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -641,7 +668,8 @@
         {
           "rule_id": "R08",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": false
         }
       ]
     },
@@ -651,7 +679,8 @@
         {
           "rule_id": "R08",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     },
@@ -661,7 +690,8 @@
         {
           "rule_id": "R09",
           "judgment_ok": true,
-          "boundary_ok": true
+          "boundary_ok": true,
+          "reason_ok": true
         }
       ]
     }
@@ -705,7 +735,38 @@
     "R19",
     "R23",
     "R25",
-    "R27"
+    "R27",
+    "R30"
   ],
-  "usd": 0.25305503000000007
+  "usd": 0.25305503000000007,
+  "found_with_reason": [
+    "R01",
+    "R03",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R13",
+    "R16",
+    "R18",
+    "R23",
+    "R25",
+    "R26",
+    "R30"
+  ],
+  "found_complete": [
+    "R01",
+    "R03",
+    "R07",
+    "R08",
+    "R09",
+    "R10",
+    "R11",
+    "R13",
+    "R16",
+    "R23",
+    "R25",
+    "R30"
+  ]
 }

@@ -4,8 +4,10 @@
 - 聞き手：Sonnet 5.5（道具 ask / save_memo / finish）。手法なしと手法あり（計画書6章）でプロンプトだけ変える
 - 採点：Sonnet 5.5 がメモとルールを対応づけ、数えるのはコード（Haiku では正しいメモを落とすことが多かった）（基準は data/prompts.json の extract_grader_system）
 
-実行：cd eval && uv run interview.py --runs 3        （手法なし・ありを3回ずつ。約 $2〜3）
-      uv run interview.py --runs 1 --only method     （手法ありを1回だけ試す）
+実行：cd eval && uv run interview.py --runs 3 --tag v2        （手法なし・ありを3回ずつ。約 $2）
+      uv run interview.py --runs 1 --only method --tag try （手法ありを1回だけ試す）
+      uv run interview.py --regrade v1                     （保存した聞き取りを、今の採点基準で採点し直す。聞き取りはやり直さない）
+結果は results/interviews-<tag>/ と results/interview-<tag>.json
 """
 import argparse
 import json
@@ -40,7 +42,7 @@ TOOLS = [
 GRADE_SCHEMA = obj({"items": {"type": "array", "items": obj({
     "memo_index": {"type": "integer"},
     "matches": {"type": "array", "items": obj({
-        "rule_id": {"type": "string", "enum": RULE_IDS}, "judgment_ok": {"type": "boolean"}, "boundary_ok": {"type": "boolean"}})}})}})
+        "rule_id": {"type": "string", "enum": RULE_IDS}, "judgment_ok": {"type": "boolean"}, "boundary_ok": {"type": "boolean"}, "reason_ok": {"type": "boolean"}})}})}})
 
 
 class Meter:
@@ -110,7 +112,7 @@ def interview(method: bool) -> dict:
 def grade(run: dict) -> dict:
     meter = run["meter"]
     if not run["memos"]:
-        return {**run, "found": [], "found_with_boundary": []}
+        return {**run, "found": [], "found_with_boundary": [], "found_with_reason": [], "found_complete": []}
     memos = "\n".join(f'<memo index="{i}">\n{json.dumps(m, ensure_ascii=False)}\n</memo>' for i, m in enumerate(run["memos"]))
     r = claude().beta.messages.create(
         model=GRADER, max_tokens=16000, system=PROMPTS["extract_grader_system"],
@@ -123,46 +125,70 @@ def grade(run: dict) -> dict:
     ms = [m for i in items for m in i["matches"]]
     found = sorted({m["rule_id"] for m in ms if m["judgment_ok"]})
     found_b = sorted({m["rule_id"] for m in ms if m["judgment_ok"] and m["boundary_ok"]})
-    return {**run, "grades": items, "found": found, "found_with_boundary": found_b}
+    found_r = sorted({m["rule_id"] for m in ms if m["judgment_ok"] and m["reason_ok"]})
+    found_c = sorted({m["rule_id"] for m in ms if m["judgment_ok"] and m["boundary_ok"] and m["reason_ok"]})
+    return {**run, "grades": items, "found": found, "found_with_boundary": found_b, "found_with_reason": found_r, "found_complete": found_c}
+
+
+def stats(xs: list[int]) -> dict:
+    return {"avg": sum(xs) / len(xs), "min": min(xs), "max": max(xs), "each": xs}
+
+
+def summarize(runs: list[dict], tag: str) -> dict:
+    summary = {"date": date.today().isoformat(), "tag": tag, "interviewer": INTERVIEWER, "veteran": VETERAN, "grader": GRADER,
+               "max_asks": MAX_ASKS, "rules": len(RULES), "conditions": {}}
+    for name in ("none", "method"):
+        rs = [r for r in runs if r["method"] == (name == "method")]
+        if not rs:
+            continue
+        s = summary["conditions"][name] = {
+            "runs": len(rs),
+            **{k: stats([len(r[k]) for r in rs]) for k in ("found", "found_with_boundary", "found_with_reason", "found_complete")},
+            "asks": stats([r["asks"] for r in rs]), "memos": stats([len(r["memos"]) for r in rs]),
+            "usd_per_run": sum(r["usd"] for r in rs) / len(rs),
+        }
+        f = lambda k: f"{s[k]['avg']:.1f}（{s[k]['min']}〜{s[k]['max']}）"
+        print(f"[{tag}] 手法{'あり' if name == 'method' else 'なし'}: 判断 {f('found')}、＋境目 {f('found_with_boundary')}、"
+              f"＋理由 {f('found_with_reason')}、全部 {f('found_complete')}、質問 {s['asks']['avg']:.0f} 回")
+    (OUT / f"interview-{tag}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
+    return summary
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--only", choices=["none", "method"])
+    ap.add_argument("--tag", default="v2")
+    ap.add_argument("--regrade", metavar="TAG")
     a = ap.parse_args()
+
+    if a.regrade:
+        files = sorted((OUT / f"interviews-{a.regrade}").glob("*.json"))
+        old = [json.loads(f.read_text()) for f in files]
+        meter = Meter()
+        with ThreadPoolExecutor(3) as ex:
+            new = list(ex.map(lambda r: grade({**r, "meter": meter}), old))
+        for f, r in zip(files, new):
+            r.pop("meter")
+            f.write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
+        summarize(new, f"{a.regrade}-regraded")
+        print(f"採点し直しの費用 ${meter.usd:.2f}")
+        return
+
     conds = [c for c in (False, True) if a.only is None or (a.only == "method") == c]
     jobs = [c for c in conds for _ in range(a.runs)]
     with ThreadPoolExecutor(3) as ex:
         runs = list(ex.map(lambda m: grade(interview(m)), jobs))
-
-    summary = {"date": date.today().isoformat(), "interviewer": INTERVIEWER, "veteran": VETERAN, "grader": GRADER,
-               "max_asks": MAX_ASKS, "rules": len(RULES), "conditions": {}}
+    d = OUT / f"interviews-{a.tag}"
+    d.mkdir(exist_ok=True)
     total = 0.0
-    for c in conds:
-        rs = [r for r in runs if r["method"] == c]
-        name = "method" if c else "none"
-        for n, r in enumerate(rs, 1):
+    for name in ("none", "method"):
+        for n, r in enumerate([r for r in runs if r["method"] == (name == "method")], 1):
             r["usd"] = r.pop("meter").usd
             total += r["usd"]
-            (OUT / "interviews").mkdir(exist_ok=True)  # 1回目の結果は interviews-v1/ に残している
-            (OUT / "interviews" / f"{name}-{n}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
-        k = len(rs)
-        summary["conditions"][name] = {
-            "runs": k,
-            "found_avg": sum(len(r["found"]) for r in rs) / k,
-            "found_with_boundary_avg": sum(len(r["found_with_boundary"]) for r in rs) / k,
-            "found_each": [len(r["found"]) for r in rs],
-            "asks_avg": sum(r["asks"] for r in rs) / k,
-            "memos_avg": sum(len(r["memos"]) for r in rs) / k,
-            "usd_per_run": sum(r["usd"] for r in rs) / k,
-        }
-        s = summary["conditions"][name]
-        print(f"手法{'あり' if c else 'なし'}: 聞き出せた {s['found_avg']:.1f}/30（境目まで {s['found_with_boundary_avg']:.1f}）"
-              f" 各回 {s['found_each']}、質問 {s['asks_avg']:.0f} 回、メモ {s['memos_avg']:.0f} 件、1回 ${s['usd_per_run']:.3f}")
+            (d / f"{name}-{n}.json").write_text(json.dumps(r, ensure_ascii=False, indent=2) + "\n")
+    summarize(runs, a.tag)
     print(f"合計 ${total:.2f}")
-    if a.only is None:
-        (OUT / "interview.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
 
 
 if __name__ == "__main__":
