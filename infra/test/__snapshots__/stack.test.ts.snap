@@ -1,0 +1,221 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`スナップショット 1`] = `
+{
+  "Outputs": {
+    "ComputeRoleArn": {
+      "Value": {
+        "Fn::GetAtt": [
+          "AmplifyCompute929BFB2D",
+          "Arn",
+        ],
+      },
+    },
+    "RateTableName": {
+      "Value": {
+        "Ref": "Rate365CA505",
+      },
+    },
+  },
+  "Parameters": {
+    "BootstrapVersion": {
+      "Default": "/cdk-bootstrap/hnb659fds/version",
+      "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
+      "Type": "AWS::SSM::Parameter::Value<String>",
+    },
+  },
+  "Resources": {
+    "Alarms04B5A0BF": {
+      "Properties": {
+        "TopicName": "kotsu-bank-alarms",
+      },
+      "Type": "AWS::SNS::Topic",
+    },
+    "AmplifyCompute929BFB2D": {
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Statement": [
+            {
+              "Action": "sts:AssumeRole",
+              "Effect": "Allow",
+              "Principal": {
+                "Service": "amplify.amazonaws.com",
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "Description": "kotsu-bank Next.js server side (Amplify SSR compute role)",
+        "RoleName": "kotsu-bank-amplify-compute",
+      },
+      "Type": "AWS::IAM::Role",
+    },
+    "AmplifyComputeDefaultPolicyECB2630D": {
+      "Properties": {
+        "PolicyDocument": {
+          "Statement": [
+            {
+              "Action": "bedrock:InvokeModel",
+              "Effect": "Allow",
+              "Resource": [
+                "arn:aws:bedrock:ap-northeast-1::foundation-model/amazon.titan-embed-text-v2:0",
+                "arn:aws:bedrock:ap-northeast-1::foundation-model/cohere.embed-v4:0",
+              ],
+            },
+            {
+              "Action": "ssm:GetParameter",
+              "Effect": "Allow",
+              "Resource": "arn:aws:ssm:ap-northeast-1:111111111111:parameter/kotsu-bank/*",
+            },
+            {
+              "Action": "kms:Decrypt",
+              "Condition": {
+                "StringEquals": {
+                  "kms:ViaService": "ssm.ap-northeast-1.amazonaws.com",
+                },
+                "StringLike": {
+                  "kms:EncryptionContext:PARAMETER_ARN": "arn:aws:ssm:ap-northeast-1:111111111111:parameter/kotsu-bank/*",
+                },
+              },
+              "Effect": "Allow",
+              "Resource": "arn:aws:kms:ap-northeast-1:111111111111:key/*",
+            },
+            {
+              "Action": [
+                "dynamodb:UpdateItem",
+                "dynamodb:GetItem",
+              ],
+              "Effect": "Allow",
+              "Resource": {
+                "Fn::GetAtt": [
+                  "Rate365CA505",
+                  "Arn",
+                ],
+              },
+            },
+          ],
+          "Version": "2012-10-17",
+        },
+        "PolicyName": "AmplifyComputeDefaultPolicyECB2630D",
+        "Roles": [
+          {
+            "Ref": "AmplifyCompute929BFB2D",
+          },
+        ],
+      },
+      "Type": "AWS::IAM::Policy",
+    },
+    "BedrockTooMany2C66CDD1": {
+      "Properties": {
+        "AlarmActions": [
+          {
+            "Ref": "Alarms04B5A0BF",
+          },
+        ],
+        "AlarmName": "kotsu-bank-bedrock-too-many",
+        "ComparisonOperator": "GreaterThanThreshold",
+        "EvaluationPeriods": 1,
+        "Metrics": [
+          {
+            "Expression": "m0+m1",
+            "Id": "expr_1",
+            "Label": "埋め込みの呼び出し回数",
+            "ReturnData": true,
+          },
+          {
+            "Id": "m0",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ModelId",
+                    "Value": "amazon.titan-embed-text-v2:0",
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Bedrock",
+              },
+              "Period": 3600,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+          {
+            "Id": "m1",
+            "MetricStat": {
+              "Metric": {
+                "Dimensions": [
+                  {
+                    "Name": "ModelId",
+                    "Value": "cohere.embed-v4:0",
+                  },
+                ],
+                "MetricName": "Invocations",
+                "Namespace": "AWS/Bedrock",
+              },
+              "Period": 3600,
+              "Stat": "Sum",
+            },
+            "ReturnData": false,
+          },
+        ],
+        "Threshold": 500,
+        "TreatMissingData": "notBreaching",
+      },
+      "Type": "AWS::CloudWatch::Alarm",
+    },
+    "Rate365CA505": {
+      "DeletionPolicy": "Delete",
+      "Properties": {
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pk",
+            "AttributeType": "S",
+          },
+        ],
+        "BillingMode": "PAY_PER_REQUEST",
+        "KeySchema": [
+          {
+            "AttributeName": "pk",
+            "KeyType": "HASH",
+          },
+        ],
+        "TableName": "kotsu-bank-rate",
+        "TimeToLiveSpecification": {
+          "AttributeName": "expiresAt",
+          "Enabled": true,
+        },
+      },
+      "Type": "AWS::DynamoDB::Table",
+      "UpdateReplacePolicy": "Delete",
+    },
+  },
+  "Rules": {
+    "CheckBootstrapVersion": {
+      "Assertions": [
+        {
+          "Assert": {
+            "Fn::Not": [
+              {
+                "Fn::Contains": [
+                  [
+                    "1",
+                    "2",
+                    "3",
+                    "4",
+                    "5",
+                  ],
+                  {
+                    "Ref": "BootstrapVersion",
+                  },
+                ],
+              },
+            ],
+          },
+          "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI.",
+        },
+      ],
+    },
+  },
+}
+`;

@@ -1,0 +1,21 @@
+version: 1
+applications:
+  - appRoot: web
+    frontend:
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            # Amplify の環境変数はビルド時にしか見えないので、秘密でない値だけ .env.production に書き出す（鍵は SSM）
+            - env | grep -E '^(DEMO_ENABLED|RATE_TABLE|DAILY_LIMIT_PER_IP|DAILY_LIMIT_TOTAL|NEXT_PUBLIC_TURNSTILE_SITE_KEY)=' >> .env.production
+            - npm run build
+      artifacts:
+        baseDirectory: .next
+        files:
+          - "**/*"
+      cache:
+        paths:
+          - node_modules/**/*
+          - .next/cache/**/*
