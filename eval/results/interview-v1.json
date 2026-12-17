@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-17",
+  "interviewer": "claude-sonnet-5-5",
+  "veteran": "claude-haiku-5-5",
+  "grader": "claude-sonnet-5-5",
+  "max_asks": 40,
+  "rules": 30,
+  "conditions": {
+    "none": {
+      "runs": 3,
+      "found_avg": 22.0,
+      "found_with_boundary_avg": 19.666666666666668,
+      "found_each": [
+        21,
+        23,
+        22
+      ],
+      "asks_avg": 30.666666666666668,
+      "memos_avg": 29.666666666666668,
+      "usd_per_run": 0.2506057183333333
+    },
+    "method": {
+      "runs": 3,
+      "found_avg": 18.0,
+      "found_with_boundary_avg": 15.0,
+      "found_each": [
+        20,
+        20,
+        14
+      ],
+      "asks_avg": 28.333333333333332,
+      "memos_avg": 27.333333333333332,
+      "usd_per_run": 0.24139032833333338
+    }
+  }
+}
