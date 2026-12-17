@@ -1,10 +1,10 @@
 import "server-only";
-import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 import type { Rule } from "./schema";
 import { memoText } from "./schema";
 import prompts from "../../../data/prompts.json";
+import { claude } from "./claude";
 
 // AI に返させる形。外れたら捨てる
 // no_record：メモで答えられない（記録がない）とき true。言い回しではなく、この値で機械的に数える
@@ -31,11 +31,8 @@ export function checkAnswer(a: Answer, givenIds: string[]): boolean {
   return a.memo_ids.length > 0 && a.memo_ids.every((id) => givenIds.includes(id));
 }
 
-let client: Anthropic | undefined;
-
 export async function answer(question: string, found: Rule[], apiKey: string, model: string): Promise<Answer | null> {
-  client ??= new Anthropic({ apiKey, maxRetries: 1, timeout: 60_000 });
-  const res = await client.beta.messages.parse({
+  const res = await claude(apiKey).beta.messages.parse({
     model,
     max_tokens: 4000,
     system: SYSTEM,

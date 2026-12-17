@@ -6,16 +6,14 @@ import { verifyTurnstile } from "./turnstile";
 import { hashIp, takeQuota } from "./rateLimit";
 import { clientIp, sameOrigin } from "./request";
 
-const MAX_BODY = 4096;
-
 type Reply = (status: number, body: object, result: string) => Response;
 
 // AI を呼ぶ前の関門。順番：他サイト → 形 → 停止スイッチ → Turnstile → 回数。どれかで止まれば Response を返す
-export async function guard<T extends z.ZodType>(req: Request, schema: T, reply: Reply): Promise<{ body: z.infer<T>; cfg: Config } | Response> {
+export async function guard<T extends z.ZodType>(req: Request, schema: T, reply: Reply, maxBody = 4096): Promise<{ body: z.infer<T>; cfg: Config } | Response> {
   if (!sameOrigin(req.headers)) return reply(403, { error: "このサイトからの呼び出しだけ受け付けます" }, "origin");
   if (!req.headers.get("content-type")?.startsWith("application/json")) return reply(415, { error: "JSON で送ってください" }, "type");
   const text = await req.text();
-  if (text.length > MAX_BODY) return reply(413, { error: "大きすぎます" }, "size");
+  if (text.length > maxBody) return reply(413, { error: "大きすぎます" }, "size");
   let json: unknown;
   try { json = JSON.parse(text); } catch { return reply(400, { error: "形が正しくありません" }, "body"); }
   const body = schema.safeParse(json);
