@@ -13,7 +13,7 @@ describe("設定値", () => {
   });
   it("DEMO_ENABLED=false で止まる値になる", () => {
     const c = parseConfig({ DEMO_ENABLED: "false", RATE_TABLE: "t" });
-    expect(c).toEqual({ DEMO_ENABLED: false, RATE_TABLE: "t", DAILY_LIMIT_PER_IP: 20, DAILY_LIMIT_TOTAL: 300, EMBED_MODEL: "titan-v2", ANSWER_MODEL: "claude-opus-5-5" });
+    expect(c).toEqual({ DEMO_ENABLED: false, RATE_TABLE: "t", DAILY_LIMIT_PER_IP: 20, DAILY_LIMIT_TOTAL: 300, EMBED_MODEL: "titan-v2", ANSWER_MODEL: "claude-haiku-5-5" });
   });
 });
 

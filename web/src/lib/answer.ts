@@ -45,9 +45,8 @@ export async function answer(question: string, found: Rule[], apiKey: string, mo
     system: SYSTEM,
     messages: [{ role: "user", content: buildUserMessage(question, found) }],
     output_config: { effort: "low", format: betaZodOutputFormat(Answer) },
-    // 安全のための拒否が出たとき、サーバー側で別のモデルに回す
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
+    // 安全のための拒否が出たとき、サーバー側で別のモデルに回す（Haiku はこの仕組みがないので付けない）
+    ...(model.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const }),
   });
   if (res.stop_reason !== "end_turn" || !res.parsed_output) return null;
   const a = Answer.safeParse(res.parsed_output);

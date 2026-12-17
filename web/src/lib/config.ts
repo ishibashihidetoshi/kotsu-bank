@@ -8,7 +8,7 @@ const schema = z.object({
   DAILY_LIMIT_PER_IP: z.coerce.number().int().positive().default(20),
   DAILY_LIMIT_TOTAL: z.coerce.number().int().positive().default(300),
   EMBED_MODEL: z.enum(["titan-v2", "cohere-v4"]).default("titan-v2"),
-  ANSWER_MODEL: z.string().min(1).default("claude-opus-5-5"),
+  ANSWER_MODEL: z.string().min(1).default("claude-haiku-5-5"),
 });
 
 export type Config = z.infer<typeof schema>;
