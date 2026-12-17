@@ -58,3 +58,5 @@ th, td { border: 1px solid var(--line); padding: .35rem .5rem; text-align: left;
 th { background: var(--soft); }
 tr.live td { background: #fdf3d7; font-weight: 600; }
 .prose ul { margin: 0; padding-left: 1.25rem; }
+.memo.vague { border-left-color: var(--line); color: var(--muted); }
+.memo .tag { color: var(--warn); font-size: .85rem; font-weight: 600; }

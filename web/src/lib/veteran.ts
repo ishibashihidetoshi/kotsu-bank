@@ -38,6 +38,10 @@ export const Memo = z.object({
 const Memos = z.object({ memos: z.array(Memo).max(10) });
 export type Memo = z.infer<typeof Memo>;
 
+// 条件も境目も「不明」のメモは、判断として使えない「あいまいな答え」として印を付ける
+const unknown = (x: string) => /^不明[。.]?$/.test(x.trim());
+export const isVague = (m: Memo) => unknown(m.condition) && unknown(m.boundary);
+
 export function conversationText(history: Turn[]): string {
   return `<conversation>\n${history.map((t) => `若手：${t.q}\nベテラン：${t.a}`).join("\n\n")}\n</conversation>`;
 }

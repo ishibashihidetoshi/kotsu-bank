@@ -4,7 +4,7 @@ import { useTurnstile } from "./useTurnstile";
 import { errorText, post } from "./post";
 
 type Turn = { q: string; a: string };
-type Memo = { title: string; condition: string; judgment: string; reason: string; boundary: string };
+type Memo = { title: string; condition: string; judgment: string; reason: string; boundary: string; vague: boolean };
 const MAX_TURNS = 10;
 
 // 自分で聞いてみる：訪問者がベテラン役（AI）に直接質問し、最後に判断メモにまとめる。会話は画面の中だけ（保存しない）
@@ -64,10 +64,11 @@ export function TryInterview({ siteKey }: { siteKey: string }) {
       {error && <p className="error" aria-live="polite">{error}</p>}
       {memos && (
         <section aria-live="polite">
-          <h3>聞き出した判断メモ（{memos.length} 件）</h3>
+          <h3>聞き出した判断メモ（{memos.filter((m) => !m.vague).length} 件{memos.some((m) => m.vague) && `、あいまいな答え ${memos.filter((m) => m.vague).length} 件`}）</h3>
           {memos.length === 0 && <p>まだ判断が出ていません。具体的な1件を前に置いて聞いてみてください。</p>}
           {memos.map((m, i) => (
-            <div key={i} className="memo">
+            <div key={i} className={m.vague ? "memo vague" : "memo"}>
+              {m.vague && <p className="tag">あいまいな答え：条件も境目も分からないので、判断としては使えません。具体的な1件を前に置いて聞き直してみてください</p>}
               <strong>{m.title}</strong>
               <p>条件：{m.condition}</p>
               <p>判断：{m.judgment}</p>
