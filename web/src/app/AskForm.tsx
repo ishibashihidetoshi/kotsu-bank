@@ -2,7 +2,7 @@
 import { useState } from "react";
 
 type Memo = { id: string; title: string; judgment: string; reason: string; boundary: string };
-type Res = { status?: string; answer?: string; memos?: Memo[]; error?: string; requestId: string };
+type Res = { no_record?: boolean; answer?: string; memos?: Memo[]; error?: string; requestId: string };
 
 // 段階6で画面を作り直す。いまは質問して、答えと根拠のメモを文字で出すだけ
 export function AskForm({ siteKey }: { siteKey: string }) {

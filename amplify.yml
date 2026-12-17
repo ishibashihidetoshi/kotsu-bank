@@ -9,7 +9,7 @@ applications:
         build:
           commands:
             # Amplify の環境変数はビルド時にしか見えないので、秘密でない値だけ .env.production に書き出す（鍵は SSM）
-            - env | grep -E '^(DEMO_ENABLED|RATE_TABLE|DAILY_LIMIT_PER_IP|DAILY_LIMIT_TOTAL|EMBED_MODEL|ANSWER_MODEL|NEXT_PUBLIC_TURNSTILE_SITE_KEY)=' >> .env.production
+            - env | grep -E '^(DEMO_ENABLED|RATE_TABLE|DAILY_LIMIT_PER_IP|DAILY_LIMIT_TOTAL|EMBED_MODEL|SEARCH_K|ANSWER_MODEL|NEXT_PUBLIC_TURNSTILE_SITE_KEY)=' >> .env.production
             - npm run build
       artifacts:
         baseDirectory: .next

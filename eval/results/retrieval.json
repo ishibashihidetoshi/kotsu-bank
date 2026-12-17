@@ -4,20 +4,24 @@
   "embedders": {
     "titan-v2": {
       "recall_at_3": 0.875,
+      "recall_at_5": 0.9,
       "hit_at_1": 0.875,
-      "misses": [
+      "misses_at_3": [
         {
           "id": "Q04",
           "kind": "boundary",
           "gold": [
             "R02"
           ],
-          "top3": [
+          "top5": [
             "R23",
             "R24",
-            "R09"
+            "R09",
+            "R02",
+            "R05"
           ],
           "all_in_top3": false,
+          "all_in_top5": true,
           "any_in_top1": false
         },
         {
@@ -27,12 +31,15 @@
             "R05",
             "R19"
           ],
-          "top3": [
+          "top5": [
             "R05",
             "R13",
-            "R20"
+            "R20",
+            "R21",
+            "R17"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         },
         {
@@ -42,12 +49,15 @@
             "R16",
             "R18"
           ],
-          "top3": [
+          "top5": [
             "R18",
             "R02",
-            "R08"
+            "R08",
+            "R09",
+            "R01"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         },
         {
@@ -57,12 +67,15 @@
             "R24",
             "R23"
           ],
-          "top3": [
+          "top5": [
             "R24",
             "R10",
-            "R14"
+            "R14",
+            "R05",
+            "R17"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         },
         {
@@ -73,32 +86,39 @@
             "R15",
             "R04"
           ],
-          "top3": [
+          "top5": [
             "R12",
             "R02",
-            "R01"
+            "R01",
+            "R29",
+            "R14"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         }
       ]
     },
     "cohere-v4": {
       "recall_at_3": 0.9,
+      "recall_at_5": 0.95,
       "hit_at_1": 0.975,
-      "misses": [
+      "misses_at_3": [
         {
           "id": "Q04",
           "kind": "boundary",
           "gold": [
             "R02"
           ],
-          "top3": [
+          "top5": [
             "R23",
             "R24",
-            "R09"
+            "R09",
+            "R02",
+            "R27"
           ],
           "all_in_top3": false,
+          "all_in_top5": true,
           "any_in_top1": false
         },
         {
@@ -108,12 +128,15 @@
             "R05",
             "R19"
           ],
-          "top3": [
+          "top5": [
             "R05",
             "R21",
-            "R13"
+            "R13",
+            "R19",
+            "R20"
           ],
           "all_in_top3": false,
+          "all_in_top5": true,
           "any_in_top1": true
         },
         {
@@ -123,12 +146,15 @@
             "R24",
             "R23"
           ],
-          "top3": [
+          "top5": [
             "R24",
             "R10",
-            "R19"
+            "R19",
+            "R02",
+            "R17"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         },
         {
@@ -139,12 +165,15 @@
             "R15",
             "R04"
           ],
-          "top3": [
+          "top5": [
             "R12",
             "R04",
-            "R30"
+            "R30",
+            "R24",
+            "R02"
           ],
           "all_in_top3": false,
+          "all_in_top5": false,
           "any_in_top1": true
         }
       ]

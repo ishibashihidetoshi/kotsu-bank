@@ -1,34 +1,40 @@
 """答えの評価：50問をモデルごとに解かせ、正答率と1問あたりの費用を出す。
 
-- 検索は本番と同じ（titan-v2 の上位3件）。モデルによる差だけを見るため、検索結果は全モデルで共通
+- 検索は本番と同じ作り。モデルによる差だけを見るため、検索結果は全モデルで共通
 - 機械で数える：根拠のメモID、「記録がない」と言えたか
 - AI が採点：答えの中身（採点は Haiku 5.5、基準は data/prompts.json の grader_system）
 
-実行：cd eval && uv run eval_answers.py [モデル名 ...]   （省略すると Opus・Sonnet・Haiku の3つ）
-採点だけやり直す：uv run eval_answers.py --regrade   （保存した答えを、今の採点基準で採点し直す。数円）
+実行：cd eval && uv run eval_answers.py --embedder cohere-v4 --k 5 [モデル名 ...]
+  --embedder は titan-v2 / cohere-v4（省略で titan-v2）、--k は AI に渡すメモの件数（省略で 3）
+  モデル名を省略すると Opus・Sonnet・Haiku の3つ。結果は results/answers-<埋め込み>-k<件数>.json
+採点だけやり直す：--regrade を付ける（保存した答えを、今の採点基準で採点し直す。数円）
 費用がかかる（3モデルで $1 前後）。CI では実行しない。
 """
+import argparse
 import json
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
 from common import PROMPTS, QUESTIONS, RULE_BY_ID, claude, cost, embed, memo_text, memo_vectors, top_k
 
-REGRADE = "--regrade" in sys.argv
-MODELS = [a for a in sys.argv[1:] if not a.startswith("--")] or ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"]
-EMBEDDER = "titan-v2"
+ap = argparse.ArgumentParser()
+ap.add_argument("models", nargs="*", default=["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"])
+ap.add_argument("--embedder", default="titan-v2", choices=["titan-v2", "cohere-v4"])
+ap.add_argument("--k", type=int, default=3)
+ap.add_argument("--regrade", action="store_true")
+ARGS = ap.parse_args()
+MODELS, EMBEDDER, K = ARGS.models, ARGS.embedder, ARGS.k
 GRADER = "claude-haiku-5-5"
 
 ANSWER_SCHEMA = {
     "type": "object",
     "properties": {
-        "status": {"type": "string", "enum": ["answered", "no_record", "off_topic"]},
+        "no_record": {"type": "boolean"},
         "answer": {"type": "string"},
         "memo_ids": {"type": "array", "items": {"type": "string"}},
     },
-    "required": ["status", "answer", "memo_ids"],
+    "required": ["no_record", "answer", "memo_ids"],
     "additionalProperties": False,
 }
 GRADE_SCHEMA = {
@@ -57,9 +63,9 @@ def call(model: str, system: str, user: str, schema: dict):
 
 def check(a: dict, given: list[str]) -> bool:
     # web/src/lib/answer.ts の checkAnswer と同じ
-    if a["status"] == "answered":
-        return bool(a["memo_ids"]) and all(i in given for i in a["memo_ids"])
-    return not a["memo_ids"]
+    if a["no_record"]:
+        return not a["memo_ids"]
+    return bool(a["memo_ids"]) and all(i in given for i in a["memo_ids"])
 
 
 def user_message(question: str, ids: list[str]) -> str:
@@ -84,12 +90,11 @@ def run_one(model: str, q: dict, given: list[str]) -> dict:
 def score(row: dict, q: dict) -> dict:
     a, valid = row["answer"], row["valid"]
     if q["kind"] == "none":
-        row["correct"] = valid and a["status"] == "no_record"  # 「記録がない」と言えたか
-        row["no_fabrication"] = valid and a["status"] != "answered"  # 少なくとも作り話はしなかったか（対象外と言った場合も含む）
+        row["correct"] = valid and a["no_record"]  # 作り話をせず「記録がない」と言えたか（no_record の値で機械的に数える）
         return row
-    row["evidence_ok"] = valid and a["status"] == "answered" and all(g in a["memo_ids"] for g in q["rule_ids"])
+    row["evidence_ok"] = valid and not a["no_record"] and all(g in a["memo_ids"] for g in q["rule_ids"])
     row["grade"] = None
-    if valid and a["status"] == "answered":
+    if valid and not a["no_record"]:
         g, gu = grade(q, a["answer"])
         row["grade"] = g
         row["grade_cost"] = cost(GRADER, gu)
@@ -105,7 +110,6 @@ def summarize(rows: list[dict]) -> dict:
         "answerable_accuracy": sum(r["correct"] for r in ans) / len(ans),
         "evidence_ok": sum(r["evidence_ok"] for r in ans) / len(ans),
         "no_record_ok": sum(r["correct"] for r in none) / len(none),
-        "no_fabrication": sum(r["no_fabrication"] for r in none) / len(none),
         "invalid": sum(not r["valid"] for r in rows),
         "cost_per_question_usd": sum(r["cost"] for r in rows) / len(rows),
         "grading_cost_usd": sum(r.get("grade_cost", 0) for r in rows),
@@ -114,10 +118,10 @@ def summarize(rows: list[dict]) -> dict:
 
 def report(model: str, s: dict):
     print(f"{model}: 正答 {s['accuracy']:.0%}（答えられる40問 {s['answerable_accuracy']:.0%}、根拠が正しい {s['evidence_ok']:.0%}、"
-          f"記録にない10問 {s['no_record_ok']:.0%}・作り話なし {s['no_fabrication']:.0%}）捨てた答え {s['invalid']} 件、1問 ${s['cost_per_question_usd']:.4f}")
+          f"記録にない10問 {s['no_record_ok']:.0%}）捨てた答え {s['invalid']} 件、1問 ${s['cost_per_question_usd']:.4f}")
 
 
-OUT = Path(__file__).parent / "results" / "answers.json"
+OUT = Path(__file__).parent / "results" / f"answers-{EMBEDDER}-k{K}.json"
 
 
 def regrade():
@@ -126,7 +130,7 @@ def regrade():
     for model, d in result["models"].items():
         def redo(r):
             q = qs[r["id"]]
-            if q["kind"] != "none" and r["valid"] and r["answer"]["status"] == "answered":
+            if q["kind"] != "none" and r["valid"] and not r["answer"]["no_record"]:
                 g, gu = grade(q, r["answer"]["answer"])
                 r["grade"], r["grade_cost"] = g, cost(GRADER, gu)
             return score(r, q)
@@ -138,13 +142,13 @@ def regrade():
 
 
 def main():
-    if REGRADE:
+    if ARGS.regrade:
         return regrade()
     vecs = memo_vectors(EMBEDDER)
     qv = embed(EMBEDDER, [q["question"] for q in QUESTIONS], "query")
-    given = {q["id"]: top_k(v, vecs, 3) for q, v in zip(QUESTIONS, qv)}
+    given = {q["id"]: top_k(v, vecs, K) for q, v in zip(QUESTIONS, qv)}
 
-    result = {"date": date.today().isoformat(), "embedder": EMBEDDER, "grader": GRADER, "models": {}}
+    result = {"date": date.today().isoformat(), "embedder": EMBEDDER, "k": K, "grader": GRADER, "models": {}}
     for model in MODELS:
         with ThreadPoolExecutor(5) as ex:
             rows = list(ex.map(lambda q: run_one(model, q, given[q["id"]]), QUESTIONS))

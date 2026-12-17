@@ -5,11 +5,11 @@ import { secret } from "@/lib/secrets";
 import { getEmbedder } from "@/lib/embed";
 import { memos, memoVectors } from "@/lib/memos";
 import { topK } from "@/lib/search";
-import { answer } from "@/lib/answer";
+import { answer, NO_RECORD_TEXT } from "@/lib/answer";
 
 const Body = z.object({ token: z.string().min(1).max(4096), question: z.string().trim().min(1).max(500) });
 
-// 若手の質問 → 埋め込み → 近いメモ上位3件 → 根拠つきで答える
+// 若手の質問 → 埋め込み → 近いメモ上位 SEARCH_K 件 → 根拠つきで答える
 export async function POST(req: Request) {
   const requestId = randomUUID();
   const reply = replier(requestId);
@@ -19,14 +19,15 @@ export async function POST(req: Request) {
     const { body, cfg } = g;
 
     const [qv] = await getEmbedder(cfg.EMBED_MODEL).embed([body.question], "query");
-    const hits = topK(qv, memoVectors(cfg.EMBED_MODEL), 3);
+    const hits = topK(qv, memoVectors(cfg.EMBED_MODEL), cfg.SEARCH_K);
     const found = hits.map((h) => memos.find((m) => m.id === h.id)!);
 
     const a = await answer(body.question, found, await secret("anthropic-api-key"), cfg.ANSWER_MODEL);
     if (!a) return reply(502, { error: "うまく答えられませんでした。言い方を変えて試してください" }, "answer-invalid");
 
+    if (a.no_record) return reply(200, { no_record: true, answer: NO_RECORD_TEXT, memos: [] }, "ok-no-record"); // 表示は必ずこの文にそろえる
     const used = found.filter((m) => a.memo_ids.includes(m.id));
-    return reply(200, { status: a.status, answer: a.answer, memos: used }, `ok-${a.status}`);
+    return reply(200, { no_record: false, answer: a.answer, memos: used }, "ok-answered");
   } catch (e) {
     console.error(JSON.stringify({ requestId, error: e instanceof Error ? e.name : "unknown" }));
     return reply(500, { error: "うまくいきませんでした" }, "error");
