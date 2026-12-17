@@ -1,0 +1,6 @@
+[project]
+name = "kotsu-bank-eval"
+version = "0.1.0"
+description = "kotsu-bank の評価（手元の Mac から手で実行する。CI では実行しない）"
+requires-python = ">=3.12"
+dependencies = ["boto3[crt]", "anthropic"]

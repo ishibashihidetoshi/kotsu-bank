@@ -25,3 +25,4 @@ _docs/
 # OS / エディタ
 .DS_Store
 *.tsbuildinfo
+.venv/

@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-17",
+  "questions": 40,
+  "embedders": {
+    "titan-v2": {
+      "recall_at_3": 0.875,
+      "hit_at_1": 0.875,
+      "misses": [
+        {
+          "id": "Q04",
+          "kind": "boundary",
+          "gold": [
+            "R02"
+          ],
+          "top3": [
+            "R23",
+            "R24",
+            "R09"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": false
+        },
+        {
+          "id": "Q08",
+          "kind": "boundary",
+          "gold": [
+            "R05",
+            "R19"
+          ],
+          "top3": [
+            "R05",
+            "R13",
+            "R20"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        },
+        {
+          "id": "Q23",
+          "kind": "multi",
+          "gold": [
+            "R16",
+            "R18"
+          ],
+          "top3": [
+            "R18",
+            "R02",
+            "R08"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        },
+        {
+          "id": "Q32",
+          "kind": "direct",
+          "gold": [
+            "R24",
+            "R23"
+          ],
+          "top3": [
+            "R24",
+            "R10",
+            "R14"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        },
+        {
+          "id": "Q40",
+          "kind": "multi",
+          "gold": [
+            "R12",
+            "R15",
+            "R04"
+          ],
+          "top3": [
+            "R12",
+            "R02",
+            "R01"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        }
+      ]
+    },
+    "cohere-v4": {
+      "recall_at_3": 0.9,
+      "hit_at_1": 0.975,
+      "misses": [
+        {
+          "id": "Q04",
+          "kind": "boundary",
+          "gold": [
+            "R02"
+          ],
+          "top3": [
+            "R23",
+            "R24",
+            "R09"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": false
+        },
+        {
+          "id": "Q08",
+          "kind": "boundary",
+          "gold": [
+            "R05",
+            "R19"
+          ],
+          "top3": [
+            "R05",
+            "R21",
+            "R13"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        },
+        {
+          "id": "Q32",
+          "kind": "direct",
+          "gold": [
+            "R24",
+            "R23"
+          ],
+          "top3": [
+            "R24",
+            "R10",
+            "R19"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        },
+        {
+          "id": "Q40",
+          "kind": "multi",
+          "gold": [
+            "R12",
+            "R15",
+            "R04"
+          ],
+          "top3": [
+            "R12",
+            "R04",
+            "R30"
+          ],
+          "all_in_top3": false,
+          "any_in_top1": true
+        }
+      ]
+    }
+  }
+}
