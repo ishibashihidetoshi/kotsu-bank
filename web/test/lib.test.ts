@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { parseConfig } from "@/lib/config";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { dayKey, hashIp } from "@/lib/rateLimit";
-import { sameOrigin } from "@/lib/request";
+import { clientIp, sameOrigin } from "@/lib/request";
 
 const ok = (body: unknown, status = 200) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
 
@@ -48,5 +48,17 @@ describe("Origin の確認", () => {
     expect(sameOrigin(h({ origin: "https://a.example", host: "a.example" }))).toBe(true);
     expect(sameOrigin(h({ origin: "https://evil.example", host: "a.example" }))).toBe(false);
     expect(sameOrigin(h({ host: "a.example" }))).toBe(false);
+  });
+});
+
+describe("訪問者の IP", () => {
+  const h = (o: Record<string, string>) => new Headers(o);
+  it("CloudFront の値を使い、ポートと [] を外す", () => {
+    expect(clientIp(h({ "cloudfront-viewer-address": "198.51.100.1:443", "x-forwarded-for": "203.0.113.7" }), false)).toBe("198.51.100.1");
+    expect(clientIp(h({ "cloudfront-viewer-address": "[2001:db8::1]:443" }), false)).toBe("2001:db8::1");
+  });
+  it("本番では偽装できる x-forwarded-for を使わない", () => {
+    expect(clientIp(h({ "x-forwarded-for": "203.0.113.7" }), false)).toBeUndefined();
+    expect(clientIp(h({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }), true)).toBe("203.0.113.7");
   });
 });
