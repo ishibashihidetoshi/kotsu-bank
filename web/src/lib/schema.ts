@@ -23,3 +23,6 @@ export const Question = z.object({
 
 export type Rule = z.infer<typeof Rule>;
 export type Question = z.infer<typeof Question>;
+
+// 埋め込みに使う文。境目も入れる（「40cm なら？」のような質問を拾うため）
+export const memoText = (m: Rule) => `${m.title}\n条件：${m.condition}\n判断：${m.judgment}\n理由：${m.reason}\n境目：${m.boundary}`;

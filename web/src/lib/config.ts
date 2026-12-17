@@ -7,6 +7,8 @@ const schema = z.object({
   RATE_TABLE: z.string().min(1),
   DAILY_LIMIT_PER_IP: z.coerce.number().int().positive().default(20),
   DAILY_LIMIT_TOTAL: z.coerce.number().int().positive().default(300),
+  EMBED_MODEL: z.enum(["titan-v2", "cohere-v4"]).default("titan-v2"),
+  ANSWER_MODEL: z.string().min(1).default("claude-opus-5-5"),
 });
 
 export type Config = z.infer<typeof schema>;
@@ -17,4 +19,4 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
 
 export const config = () => parseConfig(process.env);
 
-export const REGION = "ap-northeast-1";
+export { REGION } from "./region";
