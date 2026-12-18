@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { DynamoDBClient, UpdateItemCommand, ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
+import { DynamoDBClient, GetItemCommand, UpdateItemCommand, ConditionalCheckFailedException } from "@aws-sdk/client-dynamodb";
 import { REGION } from "./config";
 
 const db = new DynamoDBClient({ region: REGION });
@@ -47,4 +47,14 @@ export async function takeQuota(ipHash: string, limits: Limits, now = new Date()
   const used = await take(`ip#${day}#${ipHash}`, limits.perIp, expiresAt);
   if (used === null) return "ip";
   return { remaining: Math.max(0, limits.perIp - used) };
+}
+
+// 画面に出す「あと n 回」。数えずに読むだけ（読めなければ null で、画面は「1日○回まで」のまま）
+export async function remainingToday(ipHash: string, perIp: number, now = new Date()): Promise<number | null> {
+  try {
+    const r = await db.send(new GetItemCommand({ TableName: process.env.RATE_TABLE, Key: { pk: { S: `ip#${dayKey(now)}#${ipHash}` } } }));
+    return Math.max(0, perIp - Number(r.Item?.count?.N ?? 0));
+  } catch {
+    return null;
+  }
 }

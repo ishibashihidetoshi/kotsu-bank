@@ -5,7 +5,7 @@ import { getRole, setRole, type Role } from "./store";
 const ROLES: [Role, string][] = [["young", "若手"], ["senpai", "先輩"], ["toryo", "棟梁"]];
 
 // 立場の切り替え（デモ用）。選んだ立場はその端末にだけ覚える
-export function RoleHome({ views, greeting }: { views: Record<Role, React.ReactNode>; greeting: Record<Role, { sub: string; name: string }> }) {
+export function RoleHome({ views, greeting }: { views: Record<Role, React.ReactNode>; greeting: Record<Role, { sub: React.ReactNode; name: string }> }) {
   const [role, set] = useState<Role>("young");
   useEffect(() => { set(getRole()); }, []);
   const choose = (r: Role) => { set(r); setRole(r); };

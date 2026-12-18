@@ -50,9 +50,9 @@ export default function Page() {
   return (
     <RoleHome
       greeting={{
-        young: { sub: `${TODAY.date}おはようございます`, name: TODAY.person },
-        senpai: { sub: `${TODAY.date}確認待ちの案件メモ`, name: "田中さん" },
-        toryo: { sub: `${TODAY.date}若手が困っていること`, name: "木村 棟梁" },
+        young: { sub: <>{TODAY.date}<span className="wide">おはようございます</span></>, name: TODAY.person },
+        senpai: { sub: <>{TODAY.date}<span className="wide">確認待ちの案件メモ</span></>, name: "田中さん" },
+        toryo: { sub: <>{TODAY.date}<span className="wide">若手が困っていること</span></>, name: "木村 棟梁" },
       }}
       views={{ young: <HomeYoung />, senpai: SOON, toryo: SOON }}
     />

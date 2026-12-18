@@ -18,13 +18,13 @@ type Memo = { title: string; condition: string; judgment: string; reason: string
 
 const EXAMPLES = ["2月の工事で10%値引きを頼まれた。どこまで応じていい？", "隣の塀まで40cm しかない家は？", "屋根に太陽光パネルがある家は？"];
 
-export function AskChat({ siteKey, seg }: { siteKey: string; base: number; seg: React.ReactNode }) {
+export function AskChat({ siteKey, seg, perIp, initialLeft }: { siteKey: string; seg: React.ReactNode; perIp: number; initialLeft: number | null }) {
   const ts = useTurnstile(siteKey);
   useKeyboard();
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [q, setQ] = useState("");
   const [busy, setBusy] = useState(false);
-  const [left, setLeft] = useState<number | null>(null);
+  const [left, setLeft] = useState<number | null>(initialLeft);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { if (msgs.length) end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, busy]);
 
@@ -73,7 +73,7 @@ export function AskChat({ siteKey, seg }: { siteKey: string; base: number; seg: 
           <p className="sub">メモから答え、なければ棟梁に聞く</p>
           <h1 className="big">AI</h1>
         </div>
-        <p className="glass pill" aria-live="polite">{left === null ? "1日20回まで" : <>あと <b className="accent">{left}</b> 回</>}</p>
+        <p className="glass pill" aria-live="polite">{left === null ? `1日${perIp}回まで` : <>あと <b className="accent">{left}</b> 回</>}</p>
       </div>
       {seg}
 

@@ -2,6 +2,8 @@
   --bg: #EFECE6; --ink: #1C1A17; --muted: #6A645C; --faint: #8A847B; --accent: #C4421A;
   --line: rgba(28,26,23,.08); --ok: #1F6B47; --blue: #2F5BEA; --amber: #8A5A12;
   --tabbar-h: 64px; --safe-b: env(safe-area-inset-bottom, 0px); --kb: 0px;
+  --tabbar-top: calc(var(--tabbar-h) + var(--safe-b) + 16px); /* 画面の下からタブバーの上はしまで */
+  --askbar-h: 56px;
   color-scheme: light;
 }
 * { box-sizing: border-box; }
@@ -19,7 +21,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .blob.a { width: 400px; height: 400px; left: -160px; top: 60px; background: #F08A5D; }
 .blob.b { width: 340px; height: 340px; right: -150px; top: 440px; background: #7E9BB8; }
 
-main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(var(--tabbar-h) + var(--safe-b) + 48px); }
+main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(var(--tabbar-top) + 24px); }
 
 /* すりガラス */
 .glass { background: rgba(255,255,255,.58); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 30px rgba(40,30,20,.10); }
@@ -28,6 +30,8 @@ main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding
 .stack { display: flex; flex-direction: column; gap: 11px; }
 .stack-s { display: flex; flex-direction: column; gap: 8px; }
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.head .sub { white-space: nowrap; }
+@media (max-width: 389px) { .head .wide { display: none; } }
 .head h1 { font-size: 27px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
 .head h1.big { font-size: 34px; line-height: 1.1; }
 .sub { font-size: 13px; color: var(--muted); font-weight: 500; }
@@ -104,18 +108,18 @@ main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding
 .note.error { color: #9a3412; }
 
 /* 入力欄はタブバーのすぐ上に浮かせる。キーボードが出たらキーボードのすぐ上へ */
-.askbar { position: fixed; z-index: 20; left: 12px; right: 12px; max-width: 30rem; margin: 0 auto; bottom: calc(var(--tabbar-h) + var(--safe-b) + 34px); border-radius: 28px; padding: 6px 6px 6px 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.askbar { position: fixed; z-index: 20; left: 12px; right: 12px; max-width: 30rem; margin: 0 auto; bottom: calc(var(--tabbar-top) + 12px); border-radius: 28px; padding: 6px 6px 6px 14px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .askbar input { flex: 1; min-width: 0; border: 0; background: transparent; font-size: 16px; color: var(--ink); outline: none; height: 40px; }
 .askbar .ts { flex-basis: 100%; display: flex; justify-content: center; }
 .askbar .ts:empty { display: none; }
 .send { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(196,66,26,.35); }
 .kb-open .askbar { bottom: calc(var(--kb) + 8px); }
 .kb-open .tabbar { display: none; }
-main:has(.askbar) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 120px); }
+main:has(.askbar) { padding-bottom: calc(var(--tabbar-top) + 12px + var(--askbar-h) + 24px); }
 
 /* 下に浮かぶタブバー */
-.tabbar { position: fixed; z-index: 30; left: 40px; right: 40px; max-width: 22rem; margin: 0 auto; bottom: calc(var(--safe-b) + 16px); height: var(--tabbar-h); border-radius: 32px; display: flex; justify-content: space-around; align-items: center; padding: 0 6px; }
-.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: #5b5650; min-width: 72px; padding: 6px 0; border-radius: 22px; }
+.tabbar { position: fixed; z-index: 30; left: 24px; right: 24px; max-width: 22rem; margin: 0 auto; bottom: calc(var(--safe-b) + 16px); height: var(--tabbar-h); border-radius: 32px; display: flex; justify-content: space-around; align-items: center; padding: 0 6px; background: rgba(255,255,255,.82); }
+.tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10.5px; font-weight: 500; color: #5b5650; flex: 1; max-width: 96px; padding: 6px 0; border-radius: 22px; }
 .tab.on { color: var(--accent); background: rgba(196,66,26,.10); }
 
 /* このデモについて（表） */
