@@ -1,5 +1,8 @@
 import Link from "next/link";
+import { CommentNotice, SenpaiHome } from "@/components/CaseViews";
 import { RoleHome } from "@/components/RoleHome";
+import { ToryoHome } from "@/components/ToryoHome";
+import { memos } from "@/lib/memos";
 import { picksFor, TODAY } from "@/lib/today";
 
 function HomeYoung() {
@@ -35,16 +38,11 @@ function HomeYoung() {
         </ul>
       </section>
 
-      <Link href="/memo" className="glass card notice">
-        <span className="avatar blue" aria-hidden="true">田</span>
-        <span className="grow"><b>田中さん</b>から「判断は合ってる。ただ…」</span>
-        <span className="accent strong">見る</span>
-      </Link>
+      <CommentNotice />
     </>
   );
 }
 
-const SOON = <section className="glass card"><p className="muted">この立場の画面は、次に作ります。</p></section>;
 
 export default function Page() {
   return (
@@ -52,9 +50,9 @@ export default function Page() {
       greeting={{
         young: { sub: <>{TODAY.date}<span className="wide">おはようございます</span></>, name: TODAY.person },
         senpai: { sub: <>{TODAY.date}<span className="wide">確認待ちの案件メモ</span></>, name: "田中さん" },
-        toryo: { sub: <>{TODAY.date}<span className="wide">若手が困っていること</span></>, name: "木村 棟梁" },
+        toryo: { sub: <>{TODAY.date}<span className="wide">若手が困っていること</span></>, name: "木村さん" },
       }}
-      views={{ young: <HomeYoung />, senpai: SOON, toryo: SOON }}
+      views={{ young: <HomeYoung />, senpai: <SenpaiHome />, toryo: <ToryoHome weak={memos.filter((m) => /^(不明|—)/.test(m.boundary)).map(({ id, title }) => ({ id, title }))} /> }}
     />
   );
 }

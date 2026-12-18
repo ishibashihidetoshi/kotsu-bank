@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { errorText, post } from "./post";
-import { addLocalMemo } from "./store";
+import { addLocalMemo, logNoRecord, setDraft } from "./store";
 import { useTurnstile } from "./useTurnstile";
 import { useKeyboard } from "./useKeyboard";
 
@@ -41,7 +41,7 @@ export function AskChat({ siteKey, seg, perIp, initialLeft }: { siteKey: string;
     const r = await post<{ no_record: boolean; answer: string; memos: Ref[]; remaining: number }>("/api/ask", { token: await ts.next(), question });
     if (typeof r.remaining === "number") setLeft(r.remaining);
     if (r.error) fail(r);
-    else if (r.no_record) add({ kind: "none", q: question, asked: false });
+    else if (r.no_record) { logNoRecord(question); add({ kind: "none", q: question, asked: false }); }
     else add({ kind: "answer", text: r.answer, memos: r.memos.map(({ id, title }) => ({ id, title })), q: question });
     setBusy(false);
   }
@@ -94,7 +94,7 @@ export function AskChat({ siteKey, seg, perIp, initialLeft }: { siteKey: string;
                 <p className="ans">{m.text}</p>
                 <div className="chips">
                   {m.memos.map((x) => <Link key={x.id} href={`/ai/memos?id=${x.id}`} className="chip">{x.id} {x.title}</Link>)}
-                  <Link href="/memo" className="add">＋ 案件メモに残す</Link>
+                  <Link href="/memo/new" className="add" onClick={() => setDraft({ q: m.q, ids: m.memos.map((x) => x.id), answer: m.text })}>＋ 案件メモに残す</Link>
                 </div>
               </div>
             );

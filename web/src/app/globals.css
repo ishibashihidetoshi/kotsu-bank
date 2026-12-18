@@ -17,11 +17,11 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* 背景のぼかした丸（朱色と青灰色） */
-.blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .45; pointer-events: none; z-index: 0; }
+.blob { position: fixed; border-radius: 50%; filter: blur(70px); opacity: .45; pointer-events: none; z-index: -1; }
 .blob.a { width: 400px; height: 400px; left: -160px; top: 60px; background: #F08A5D; }
 .blob.b { width: 340px; height: 340px; right: -150px; top: 440px; background: #7E9BB8; }
 
-main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(var(--tabbar-top) + 24px); }
+main { max-width: 32rem; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 28px) 20px calc(var(--tabbar-top) + 24px); }
 
 /* すりガラス */
 .glass { background: rgba(255,255,255,.58); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border: 1px solid rgba(255,255,255,.75); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 30px rgba(40,30,20,.10); }
@@ -32,7 +32,7 @@ main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding
 .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
 .head .sub { white-space: nowrap; }
 @media (max-width: 389px) { .head .wide { display: none; } }
-.head h1 { font-size: 27px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
+.head h1 { white-space: nowrap; font-size: 27px; font-weight: 900; line-height: 1.15; margin-top: 2px; }
 .head h1.big { font-size: 34px; line-height: 1.1; }
 .sub { font-size: 13px; color: var(--muted); font-weight: 500; }
 .muted { font-size: 12.5px; color: var(--muted); }
@@ -52,7 +52,7 @@ main { position: relative; z-index: 1; max-width: 32rem; margin: 0 auto; padding
 .seg { display: flex; padding: 3px; border-radius: 999px; }
 .seg a, .seg button { flex: 1; text-align: center; font-size: 13.5px; font-weight: 700; padding: 8px 0; border-radius: 999px; color: #5b5650; border: 0; background: transparent; }
 .seg .on { background: #fff; color: var(--ink); box-shadow: 0 2px 8px rgba(40,30,20,.12); }
-.seg.dark { width: 150px; flex: none; }
+.seg.dark { width: 132px; flex: none; }
 .seg.dark button { font-size: 12.5px; padding: 6px 0; }
 .seg.dark .on { background: var(--ink); color: #fff; box-shadow: none; }
 
@@ -133,3 +133,32 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; background: rgb
 th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; white-space: nowrap; }
 th { background: rgba(255,255,255,.9); }
 tr.live td { background: #fdf3d7; font-weight: 700; }
+
+/* 案件メモ・先輩・棟梁 */
+.center-row { align-items: center; }
+.st.blue { color: var(--blue); background: rgba(47,91,234,.12); }
+.comment { display: flex; gap: 8px; align-items: flex-start; background: rgba(47,91,234,.07); border-radius: 16px; padding: 10px 12px; }
+.comment p { white-space: pre-line; font-size: 14px; }
+.fab { position: fixed; z-index: 25; right: max(20px, calc(50% - 15rem)); bottom: calc(var(--tabbar-top) + 14px); display: flex; align-items: center; gap: 6px; padding: 0 18px; height: 48px; border-radius: 999px; background: var(--accent); color: #fff; font-weight: 700; border: 0; box-shadow: 0 8px 20px rgba(196,66,26,.35); }
+main:has(.fab) { padding-bottom: calc(var(--tabbar-top) + 80px); }
+.text-btn { background: none; border: 0; font-size: 15px; padding: 6px 0; }
+.h-small { font-size: 17px; font-weight: 800; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field select, .field textarea, .input { font: inherit; font-size: 16px; color: var(--ink); border: 0; background: transparent; outline: none; resize: vertical; width: 100%; }
+.input { background: rgba(255,255,255,.75); border-radius: 14px; padding: 8px 10px; border: 1px solid rgba(28,26,23,.10); }
+.toggle { display: flex; align-items: center; gap: 10px; }
+.toggle input { width: 44px; height: 26px; accent-color: var(--accent); }
+.btns { display: flex; gap: 8px; }
+.ghost-btn { display: flex; align-items: center; justify-content: center; height: 44px; padding: 0 14px; border-radius: 999px; background: rgba(255,255,255,.8); border: 1px solid rgba(28,26,23,.12); font-size: 14px; font-weight: 700; }
+.big-num { font-size: 15px; font-weight: 700; }
+.big-num b { font-size: 34px; font-weight: 900; margin-right: 2px; }
+.count { flex: none; width: 52px; font-size: 22px; font-weight: 900; color: var(--accent); }
+.count small { font-size: 12px; }
+.big-btn { height: 52px; font-size: 16px; }
+.head-right { display: flex; align-items: center; gap: 6px; flex: none; }
+.info { width: 32px; height: 32px; border-radius: 50%; font-weight: 800; font-family: Georgia, serif; font-style: italic; color: var(--muted); padding: 0; }
+.sheet-back { position: fixed; inset: 0; z-index: 50; background: rgba(28,26,23,.25); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 32rem; border-radius: 28px 28px 0 0; padding: 22px 20px calc(var(--safe-b) + 22px); display: flex; flex-direction: column; gap: 10px; background: rgba(255,255,255,.9); }
+.sheet h2 { font-size: 20px; }
+.sheet ul { list-style: disc; padding-left: 1.2rem; font-size: 14px; display: flex; flex-direction: column; gap: 4px; }
+.prose h1 { font-size: 27px; font-weight: 900; }

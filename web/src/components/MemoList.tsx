@@ -6,7 +6,7 @@ type M = { id: string; title: string; condition: string; judgment: string; reaso
 
 // 境目の札：数字があれば数字だけ（「5%」「60cm」）、なければ「あり」、不明なら「まだ」
 export function boundaryTag(b: string): string {
-  if (/^不明/.test(b.trim())) return "まだ";
+  if (/^(不明|—|-)/.test(b.trim())) return "まだ";
   const n = b.match(/\d+(?:\.\d+)?\s*(?:%|％|cm|mm|m|℃|年|万円|円|割|時間|日|回|歳)/);
   return n ? n[0].replace(/\s/g, "") : "あり";
 }
