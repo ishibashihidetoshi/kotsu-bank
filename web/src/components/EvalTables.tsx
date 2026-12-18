@@ -1,13 +1,11 @@
-import ret from "../../../../eval/results/retrieval.json";
-import ck3 from "../../../../eval/results/answers-cohere-v4-k3.json";
-import ck5 from "../../../../eval/results/answers-cohere-v4-k5.json";
-import tk3 from "../../../../eval/results/answers-titan-v2-k3.json";
-import tk5 from "../../../../eval/results/answers-titan-v2-k5.json";
-import v1old from "../../../../eval/results/interview-v1-old-grading.json";
-import v1new from "../../../../eval/results/interview-v1-regraded.json";
-import v2 from "../../../../eval/results/interview-v2.json";
-
-export const metadata = { title: "評価 | コツバンク" };
+import ret from "../../../eval/results/retrieval.json";
+import ck3 from "../../../eval/results/answers-cohere-v4-k3.json";
+import ck5 from "../../../eval/results/answers-cohere-v4-k5.json";
+import tk3 from "../../../eval/results/answers-titan-v2-k3.json";
+import tk5 from "../../../eval/results/answers-titan-v2-k5.json";
+import v1old from "../../../eval/results/interview-v1-old-grading.json";
+import v1new from "../../../eval/results/interview-v1-regraded.json";
+import v2 from "../../../eval/results/interview-v2.json";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 type S = { avg: number; min: number; max: number };
@@ -23,14 +21,14 @@ const answerRows = ([tk3, ck3, tk5, ck5] as unknown as Answers[]).flatMap((a) =>
 const ivRows = ([["1回目・旧採点", v1old], ["1回目・新採点", v1new], ["2回目", v2]] as [string, Iv][]).flatMap(([label, d]) =>
   (["none", "method"] as const).map((c) => ({ label, cond: c === "method" ? "あり" : "なし", s: d.conditions[c] })));
 
-export default function Page() {
+export function EvalTables() {
   return (
     <div className="stack">
-      <h1>評価：問題を決めて数える</h1>
+      <h2>確かめ方：問題を決めて数える</h2>
       <p>「よく答えているように見える」を数字にしています。正解のメモID や「記録がない」はコードで数え、答えの中身だけを AI が採点します（採点基準は公開しています）。評価は手元で実行し、この画面は保存した結果を表示しています。</p>
 
       <section className="stack">
-        <h2>答え：問題50問</h2>
+        <h3>答え：問題50問</h3>
         <p>答えられる40問と、記録にない10問です。本番は <strong>Cohere Embed v4・上位5件・Haiku 5.5</strong>（色つきの行）です。</p>
         <div className="table">
           <table>
@@ -49,7 +47,7 @@ export default function Page() {
       </section>
 
       <section className="stack">
-        <h2>検索：正解のメモを探せるか</h2>
+        <h3>検索：正解のメモを探せるか</h3>
         <div className="table">
           <table>
             <thead><tr><th>埋め込み</th><th>上位3件に正解が全部</th><th>上位5件に正解が全部</th><th>1位が正解</th></tr></thead>
@@ -63,7 +61,7 @@ export default function Page() {
       </section>
 
       <section className="stack">
-        <h2>聞き出し：隠しルール30件のうち何件</h2>
+        <h3>聞き出し：隠しルール30件のうち何件</h3>
         <p>聞き手AI が最大40回質問します。聞き出し方の手法（具体的な1件を前に置く、条件を1つ振る、境目と理由を聞く、痛い目を見た例を先に、深追いしない）の「なし」「あり」を、各3回ずつ比べました。平均（最小〜最大）です。</p>
         <div className="table">
           <table>

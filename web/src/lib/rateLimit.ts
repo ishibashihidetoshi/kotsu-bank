@@ -15,10 +15,10 @@ export function dayKey(now: Date): string {
   return new Date(now.getTime() + 9 * 3600_000).toISOString().slice(0, 10);
 }
 
-// 1つ数える。上限に達していたら false。count < limit の条件つきで足すので、同時に来ても超えない
-async function take(pk: string, limit: number, expiresAt: number): Promise<boolean> {
+// 1つ数える。足したあとの回数を返す。上限に達していたら null。count < limit の条件つきで足すので、同時に来ても超えない
+async function take(pk: string, limit: number, expiresAt: number): Promise<number | null> {
   try {
-    await db.send(
+    const r = await db.send(
       new UpdateItemCommand({
         TableName: process.env.RATE_TABLE,
         Key: { pk: { S: pk } },
@@ -26,11 +26,12 @@ async function take(pk: string, limit: number, expiresAt: number): Promise<boole
         ConditionExpression: "attribute_not_exists(#c) OR #c < :limit",
         ExpressionAttributeNames: { "#c": "count" },
         ExpressionAttributeValues: { ":one": { N: "1" }, ":limit": { N: String(limit) }, ":exp": { N: String(expiresAt) } },
+        ReturnValues: "UPDATED_NEW",
       }),
     );
-    return true;
+    return Number(r.Attributes?.count?.N ?? limit);
   } catch (e) {
-    if (e instanceof ConditionalCheckFailedException) return false;
+    if (e instanceof ConditionalCheckFailedException) return null;
     throw e; // DynamoDB の故障は呼び出し側で「止める」に倒す
   }
 }
@@ -38,10 +39,12 @@ async function take(pk: string, limit: number, expiresAt: number): Promise<boole
 export type Limits = { perIp: number; total: number };
 
 // ponytail: 全体の枠を先に使うので、IP の上限で断られた分も全体に数えられる。全体300回に対して誤差は小さい
-export async function takeQuota(ipHash: string, limits: Limits, now = new Date()): Promise<"ok" | "ip" | "total"> {
+// 通れば、その人の今日の残り回数を返す
+export async function takeQuota(ipHash: string, limits: Limits, now = new Date()): Promise<{ remaining: number } | "ip" | "total"> {
   const day = dayKey(now);
   const expiresAt = Math.floor(now.getTime() / 1000) + 24 * 3600; // 24時間で自動削除（TTL）
-  if (!(await take(`total#${day}`, limits.total, expiresAt))) return "total";
-  if (!(await take(`ip#${day}#${ipHash}`, limits.perIp, expiresAt))) return "ip";
-  return "ok";
+  if ((await take(`total#${day}`, limits.total, expiresAt)) === null) return "total";
+  const used = await take(`ip#${day}#${ipHash}`, limits.perIp, expiresAt);
+  if (used === null) return "ip";
+  return { remaining: Math.max(0, limits.perIp - used) };
 }

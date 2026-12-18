@@ -1,3 +1,5 @@
+import { EvalTables } from "@/components/EvalTables";
+
 export const metadata = { title: "このデモについて | コツバンク" };
 
 export default function Page() {
@@ -29,6 +31,7 @@ export default function Page() {
         <li>AI の答えは決めた形かどうかを確かめ、渡していないメモを根拠にした答えは捨てます。</li>
         <li>プロンプトと採点基準は公開しています。秘密なのは API の鍵だけです。</li>
       </ul>
+      <EvalTables />
     </div>
   );
 }
