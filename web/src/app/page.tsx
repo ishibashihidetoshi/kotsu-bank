@@ -1,35 +1,58 @@
 import Link from "next/link";
+import { CommentNotice, SenpaiHome } from "@/components/CaseViews";
+import { RoleHome } from "@/components/RoleHome";
+import { ToryoHome } from "@/components/ToryoHome";
+import { memos } from "@/lib/memos";
+import { picksFor, TODAY } from "@/lib/today";
 
-const STEPS = [
-  ["/interview", "聞き出す", "聞き手AI が、ベテラン役AI から「受ける／断る／いくら」の判断を聞き出します。あなたも直接聞いてみられます。"],
-  ["/interview", "残す", "聞き出した判断を「条件・判断・理由・境目」のメモにします。形が外れたメモは捨てます。"],
-  ["/ask", "使う", "若手の質問に、近いメモを探して根拠つきで答えます。記録にないことは「記録がありません」と答えます。"],
-  ["/eval", "測る", "答えの正答率、検索の当たり方、聞き出せたルールの数を、問題を決めて数えています。"],
-] as const;
+function HomeYoung() {
+  const picks = picksFor(TODAY);
+  const w = TODAY.weather;
+  return (
+    <>
+      <section className="glass card weather" aria-label="今日の天気と現場">
+        <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#5b6f86" strokeWidth="1.6" strokeLinecap="round"><path d="M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.6-1.4A3.5 3.5 0 1 1 17.5 17z" /><path d="M9 20l-1 2M13 20l-1 2M17 20l-1 2" /></svg>
+        <div className="grow">
+          <p className="temp">{w.min}<small>℃</small> <span>/ {w.max}℃</span></p>
+          <p className="muted">{w.text}（{w.rain}%）</p>
+        </div>
+        <div className="right">
+          <p className="lab">今日の現場</p>
+          <p className="strong">{TODAY.site.name}</p>
+          <p className="muted">{TODAY.site.work}</p>
+        </div>
+      </section>
+
+      <section className="glass card" aria-labelledby="picks">
+        <div className="between"><h2 id="picks" className="lab">今日、気をつける判断</h2><span className="hint">天気と現場の条件から選びました</span></div>
+        <ul className="rows">
+          {picks.map((p) => (
+            <li key={p.id}>
+              <Link href={`/ai/memos?id=${p.id}`} className="row">
+                <span className="rid">{p.id}</span>
+                <span className="grow strong">{p.line}</span>
+                <span className={`why ${p.kind}`}>{p.why}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <CommentNotice />
+    </>
+  );
+}
+
 
 export default function Page() {
   return (
-    <div className="stack">
-      <section className="hero">
-        <p className="eyebrow">かもめ工務店（架空）・塗装の判断</p>
-        <h1>引退する棟梁の「勘」を、若手が使える判断メモに</h1>
-        <p>木村 棟梁（架空、64歳）は、外壁・屋根の塗装の「受けるか、断るか、いくらか」を40年決めてきました。口ぐせは「見りゃ分かる」。その判断を AI で聞き出し、残し、若手が使えるようにするデモです。</p>
-        <div className="row">
-          <Link href="/interview" className="button primary">聞き取りを見る</Link>
-          <Link href="/ask" className="button">若手として質問する</Link>
-        </div>
-      </section>
-      <ol className="cards">
-        {STEPS.map(([href, title, text], i) => (
-          <li key={title}>
-            <Link href={href}>
-              <span className="num">{i + 1}</span>
-              <strong>{title}</strong>
-              <span>{text}</span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-    </div>
+    <RoleHome
+      greeting={{
+        young: { sub: <>{TODAY.date}<span className="wide">おはようございます</span></>, name: TODAY.person },
+        senpai: { sub: <>{TODAY.date}<span className="wide">確認待ちの案件メモ</span></>, name: "田中さん" },
+        toryo: { sub: <>{TODAY.date}<span className="wide">若手が困っていること</span></>, name: "木村さん" },
+      }}
+      views={{ young: <HomeYoung />, senpai: <SenpaiHome />, toryo: <ToryoHome weak={memos.filter((m) => /^(不明|—)/.test(m.boundary)).map(({ id, title }) => ({ id, title }))} /> }}
+    />
   );
 }

@@ -14,9 +14,9 @@ export async function POST(req: Request) {
     const g = await guard(req, Body, reply, 16_000);
     if (g instanceof Response) return g;
     const memos = await summarize(g.body.history, await secret("anthropic-api-key"));
-    if (!memos) return reply(502, { error: "メモにまとめられませんでした" }, "memo-invalid");
+    if (!memos) return reply(502, { remaining: g.remaining, error: "メモにまとめられませんでした" }, "memo-invalid");
     const marked = memos.map((m) => ({ ...m, vague: isVague(m) })).sort((a, b) => Number(a.vague) - Number(b.vague));
-    return reply(200, { memos: marked }, "ok");
+    return reply(200, { remaining: g.remaining, memos: marked }, "ok");
   } catch (e) {
     console.error(JSON.stringify({ requestId, error: e instanceof Error ? e.name : "unknown" }));
     return reply(500, { error: "うまくいきませんでした" }, "error");

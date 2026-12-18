@@ -18,8 +18,8 @@ export async function POST(req: Request) {
     const g = await guard(req, Body, reply, 16_000);
     if (g instanceof Response) return g;
     const a = await veteranReply(g.body.history, g.body.question, await secret("anthropic-api-key"));
-    if (!a) return reply(502, { error: "うまく答えられませんでした。言い方を変えて試してください" }, "veteran-invalid");
-    return reply(200, { answer: a }, "ok");
+    if (!a) return reply(502, { remaining: g.remaining, error: "うまく答えられませんでした。言い方を変えて試してください" }, "veteran-invalid");
+    return reply(200, { remaining: g.remaining, answer: a }, "ok");
   } catch (e) {
     console.error(JSON.stringify({ requestId, error: e instanceof Error ? e.name : "unknown" }));
     return reply(500, { error: "うまくいきませんでした" }, "error");
