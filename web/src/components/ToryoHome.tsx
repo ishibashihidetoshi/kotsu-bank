@@ -38,9 +38,10 @@ export function ToryoHome({ weak }: { weak: Weak[] }) {
       <button type="button" className="dark-btn big-btn" onClick={() => setOpen(!open)} aria-expanded={open}>話して答える（10分）</button>
       <p className="hint center">AI が上から順に聞きます。答えは判断メモになります</p>
       {open && (
-        <p className="glass card muted">
-          このデモでは、棟梁役も AI が演じています。聞き出し役の AI がどこまで聞き出せたかの評価は、<Link href="/about" className="accent strong">このデモについて</Link> に載せています。
-        </p>
+        <div className="glass card stack-s">
+          <p className="muted">このデモでは、棟梁役も AI が演じています。聞き出し役の AI がどこまで聞き出せたかの評価は、<Link href="/about" className="accent strong">このデモについて</Link> に載せています。</p>
+          <Link href="/about/interview" className="ghost-btn">聞き取りの例を見る</Link>
+        </div>
       )}
     </>
   );
